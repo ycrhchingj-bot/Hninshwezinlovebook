@@ -1,188 +1,394 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="my">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Hninshwezinlovebook</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body { 
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-            background: #ffeef2; 
-            display: flex; 
-            justify-content: center; 
-            align-items: center; 
-            height: 100vh; 
-            overflow: hidden;
+        @import url('https://fonts.googleapis.com/css2?family=Padauk:wght@400;700&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Padauk', sans-serif;
         }
 
-        /* Birthday Gate overlay */
-        #gate {
-            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: #ffdee9; background: linear-gradient(0deg, #b5fffc 0%, #ffdee9 100%);
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            z-index: 1000; transition: opacity 0.5s ease;
+        body {
+            background-color: #ffe6e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
         }
-        .gate-box {
-            background: white; padding: 30px; border-radius: 20px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; max-width: 400px; width: 90%;
-        }
-        .gate-box h2 { color: #ff4b72; margin-bottom: 20px; font-size: 1.5rem; }
-        .gate-box input {
-            width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #ffb3c6;
-            border-radius: 10px; font-size: 1rem; text-align: center; outline: none;
-        }
-        .gate-box button {
-            background: #ff4b72; color: white; border: none; padding: 12px 30px;
-            border-radius: 25px; font-size: 1rem; cursor: pointer; transition: 0.3s;
-        }
-        .gate-box button:hover { background: #ff2a55; }
-        .error-msg { color: red; font-size: 0.9rem; margin-top: 10px; display: none; }
 
-        /* Book Container */
-        #book-container { display: none; width: 100%; max-width: 450px; height: 85vh; perspective: 1500px; padding: 20px; }
-        .book { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; }
-        
-        /* Page Style */
-        .page {
-            position: absolute; width: 100%; height: 100%; top: 0; left: 0;
-            background: #fffcf7; border-radius: 0 15px 15px 0;
-            box-shadow: 5px 5px 15px rgba(0,0,0,0.1);
-            transform-origin: left center;
-            transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+        /* Birthday Lock Screen */
+        #lock-screen {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        #lock-screen h2 {
+            color: #ff4d6d;
+            margin-bottom: 20px;
+        }
+
+        input[type="date"] {
+            padding: 10px;
+            border: 2px solid #ffb3c1;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            outline: none;
+            width: 100%;
+        }
+
+        button {
+            background: #ff4d6d;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            font-size: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #c9184a;
+        }
+
+        .error-msg {
+            color: red;
+            margin-top: 10px;
+            display: none;
+        }
+
+        /* Main Book Wrapper */
+        #book-container {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            height: 550px;
+            perspective: 1500px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
             transform-style: preserve-3d;
+            transition: transform 0.5s;
+        }
+
+        .page {
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            top: 0;
+            right: 0;
+            transform-origin: left center;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.4, 0.0, 0.2, 1);
+            cursor: pointer;
+            z-index: 1;
+        }
+
+        .page-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
             backface-visibility: hidden;
-            user-select: none;
+            padding: 30px;
+            box-shadow: inset 3px 0 10px rgba(0,0,0,0.1);
         }
 
-        /* Cover Page styling */
-        .cover {
-            background: #ff4b72;
-            display: flex; flex-direction: column; justify-content: center; align-items: center;
-            color: white; padding: 30px; text-align: center; border-radius: 5px 15px 15px 5px;
+        .front {
+            background: #fff0f3;
+            border-radius: 0 10px 10px 0;
         }
-        .heart {
-            font-size: 80px; color: #fff; margin-bottom: 20px;
-            animation: beat 1.2s infinite; display: inline-block;
-        }
-        @keyframes beat {
-            0%, 100% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-        }
-        .cover h1 { font-size: 1.8rem; font-weight: bold; line-height: 1.5; }
 
-        /* Inner Page styling */
+        .back {
+            background: #fff;
+            transform: rotateY(180deg);
+            border-radius: 10px 0 0 10px;
+            border-right: 2px solid #ddd;
+        }
+
+        /* Cover Specific */
+        .cover-front {
+            background: #ff4d6d !important;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 0 15px 15px 0;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.15);
+        }
+
+        .heart-shape {
+            background-color: #fff;
+            display: inline-block;
+            height: 130px;
+            margin: 0 10px;
+            position: relative;
+            top: 0;
+            transform: rotate(-45deg);
+            width: 130px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 40px;
+        }
+
+        .heart-shape:before, .heart-shape:after {
+            content: "";
+            background-color: #fff;
+            border-radius: 50%;
+            height: 130px;
+            position: absolute;
+            width: 130px;
+        }
+
+        .heart-shape:before { top: -65px; left: 0; }
+        .heart-shape:after { left: 65px; top: 0; }
+
+        .heart-text {
+            transform: rotate(45deg);
+            color: #ff4d6d;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            z-index: 10;
+            position: absolute;
+            width: 110px;
+            line-height: 1.4;
+        }
+
+        /* Inside Pages */
+        .page-date {
+            position: absolute;
+            top: 15px;
+            left: 20px;
+            font-size: 14px;
+            color: #888;
+            border: none;
+            border-bottom: 1px dashed #ccc;
+            outline: none;
+            background: transparent;
+            width: 120px;
+        }
+
         .page-content {
-            padding: 30px; display: flex; flex-direction: column; height: 100%; position: relative;
-            background: linear-gradient(rgba(0,0,0,0.05) 1px, transparent 1px) 0 0 / 100% 2em, #fffcf7;
-            line-height: 2em;
+            margin-top: 30px;
+            height: calc(100% - 40px);
+            display: flex;
+            flex-direction: column;
         }
-        .page-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; border-bottom: 1px solid #ddd; padding-bottom: 5px; }
-        .date-field { border: none; background: transparent; font-family: inherit; font-size: 0.9rem; color: #555; width: 120px; outline: none; }
-        .page-number { font-size: 0.85rem; color: #888; }
+
+        .first-page-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #4a4a4a;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100%;
+            border: none;
+            resize: none;
+            background: transparent;
+            line-height: 1.8;
+            font-size: 16px;
+            outline: none;
+            color: #333;
+            background-image: linear-gradient(transparent, transparent 29px, #e5e5e5 29px);
+            background-size: 100% 30px;
+        }
+
+        /* Page Flip Mechanics */
+        .flipped {
+            transform: rotateY(-180deg);
+        }
         
-        .textarea-body {
-            flex: 1; border: none; background: transparent; resize: none;
-            font-family: inherit; font-size: 1.05rem; line-height: 1.9em; color: #333; outline: none;
+        .nav-buttons {
+            position: absolute;
+            bottom: -60px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
         }
-
-        /* Navigation Buttons */
-        .nav-btn {
-            position: absolute; bottom: 20px; padding: 8px 15px;
-            background: #ff4b72; color: white; border: none; border-radius: 15px;
-            cursor: pointer; font-size: 0.85rem; z-index: 10;
-        }
-        .prev-btn { left: 20px; }
-        .next-btn { right: 20px; }
-
-        /* Flipped state */
-        .flipped { transform: rotateY(-180deg); }
     </style>
 </head>
 <body>
 
-    <div id="gate">
-        <div class="gate-box">
-            <h2>Hninshwezinlovebook</h2>
-            <p style="margin-bottom: 15px; color: #666;">ရှေ့ဆက်သွားရန် မွေးနေ့ရက်စွဲ ထည့်ပေးပါ</p>
-            <input type="date" id="birthday-input">
-            <button onclick="checkBirthday()">လော့ခ်ဖွင့်မည်</button>
-            <div id="error-msg" class="error-msg">မွေးနေ့ရက်စွဲ မှားယွင်းနေပါသည်။ ပြန်ကြိုးစားကြည့်ပါ။</div>
-        </div>
+    <div id="lock-screen">
+        <h2>Hninshwezinlovebook</h2>
+        <p style="margin-bottom: 15px; color: #666;">ရှေ့ဆက်သွားရန် မွေးနေ့ရက်စွဲကို ထည့်ပေးပါနော် 💖</p>
+        <input type="date" id="birthday-input">
+        <br>
+        <button onclick="checkBirthday()">စာအုပ်ဖွင့်မည်</button>
+        <p class="error-msg" id="error-alert">မွေးနေ့ရက်စွဲ မှားနေပါတယ်ရှင်။ ပြန်ကြိုးစားကြည့်ပါဦး။</p>
     </div>
 
     <div id="book-container">
-        <div class="book" id="book">
+        <div class="book" id="myBook">
             
-            <div class="page cover" id="cover-page">
-                <div class="heart">❤️</div>
-                <h1>အရမ်းချစ်ရတဲ့<br>အမျိုးသမီးလေးအတွက်</h1>
-                <p style="margin-top: 20px; font-size: 0.9rem; opacity: 0.8;">(စာမျက်နှာလှန်ရန် နှိပ်ပါ)</p>
-                <button class="nav-btn next-btn" onclick="nextPage()">ဖွင့်ဖတ်မည့်</button>
+            <div class="page" id="p1" style="z-index: 3;">
+                <div class="page-face cover-front">
+                    <div class="heart-shape">
+                        <div class="heart-text">အရမ်းချစ်ရတဲ့ အမျိုးသမီးလေးအတွက်</div>
+                    </div>
+                    <h1 style="font-size: 24px; letter-spacing: 1px;">Hninshwezinlovebook</h1>
+                    <p style="margin-top: 20px; font-size: 14px; opacity: 0.8;">စာအုပ်လှန်ရန် နှိပ်ပါ 📖</p>
+                </div>
+                <div class="page-face back">
+                    <input type="text" class="page-date" placeholder="ရက်စွဲထည့်ရန်">
+                    <div class="page-content">
+                        <div class="first-page-text">
+                            <br>
+                            အရမ်းချစ်တယ်နော်အမျိုးသမီးလေး... ❤️<br><br>
+                            ဒါက ယောကျားရဲ့ ဒိုင်ယာရီ စာအုပ်လေးပါရှင်။ <br><br>
+                            ဒီစာအုပ်လေးက မိန်းမ မွေးနေ့လေးနဲ့ ဖွင့်မှ ဝင်နိုင်တာပါနော်။
+                        </div>
+                    </div>
+                </div>
             </div>
 
+            <div class="page" id="p2" style="z-index: 2;">
+                <div class="page-face front">
+                    <input type="text" class="page-date" placeholder="ရက်စွဲထည့်ရန်">
+                    <div class="page-content">
+                        <textarea placeholder="ဒီနေရာမှာ မိမိစိတ်ကြိုက် note များ ရေးသားနိုင်ပါတယ်..."></textarea>
+                    </div>
+                </div>
+                <div class="page-face back">
+                    <input type="text" class="page-date" placeholder="ရက်စွဲထည့်ရန်">
+                    <div class="page-content">
+                        <textarea placeholder="ဒိုင်ယာရီ ဆက်ရေးရန်..."></textarea>
+                    </div>
+                </div>
             </div>
+
+            <div class="page" id="p3" style="z-index: 1;">
+                <div class="page-face front">
+                    <input type="text" class="page-date" placeholder="ရက်စွဲထည့်ရန်">
+                    <div class="page-content">
+                        <textarea placeholder="မှတ်စုများ ဆက်လက်ရေးသားရန်..."></textarea>
+                    </div>
+                </div>
+                <div class="page-face back">
+                    <div class="page-content" style="justify-content: center; align-items: center; text-align: center;">
+                        <h3 style="color: #ff4d6d;">The End 💖</h3>
+                        <p style="color: #888; margin-top: 10px;">စိတ်ကြိုက်စာမျက်နှာများ ထပ်တိုးနိုင်ပါတယ်။</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="nav-buttons">
+            <button id="prev-btn" onclick="prevPage()" style="display: none;">⬅️ နောက်သို့</button>
+            <button id="next-btn" onclick="nextPage()">ရှေ့သို့ ➡️</button>
+        </div>
     </div>
 
     <script>
-        // မွေးနေ့စစ်ဆေးခြင်း (11.10.2003 -> ISO format: 2003-10-11)
+        // မွေးနေ့ စစ်ဆေးခြင်း (11.10.2003 -> standard input format က YYYY-MM-DD မို့ 2003-10-11 စစ်ရပါတယ်)
         function checkBirthday() {
             const inputDate = document.getElementById('birthday-input').value;
-            const errorMsg = document.getElementById('error-msg');
-            
-            if (inputDate === "2003-10-11") {
-                document.getElementById('gate').style.opacity = '0';
-                setTimeout(() => {
-                    document.getElementById('gate').style.display = 'none';
-                    document.getElementById('book-container').style.display = 'block';
-                }, 500);
+            const correctDate = "2003-10-11"; 
+
+            if(inputDate === correctDate) {
+                document.getElementById('lock-screen').style.display = 'none';
+                document.getElementById('book-container').style.display = 'block';
             } else {
-                errorMsg.style.display = 'block';
+                document.getElementById('error-alert').style.display = 'block';
             }
         }
 
-        // စာမျက်နှာ ၂၀၀ တည်ဆောက်ခြင်း
-        const totalPages = 200;
-        const book = document.getElementById('book');
-        let activePages = [document.getElementById('cover-page')];
-        let currentPageIndex = 0;
+        // စာအုပ်လှန်သည့် စနစ်
+        let currentLoc = 1;
+        let maxLoc = 4;
 
-        for (let i = 1; i <= totalPages; i++) {
-            const page = document.createElement('div');
-            page.className = 'page';
-            page.style.zIndex = totalPages - i; // Stack ordering
+        const p1 = document.getElementById("p1");
+        const p2 = document.getElementById("p2");
+        const p3 = document.getElementById("p3");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
 
-            page.innerHTML = `
-                <div class="page-content">
-                    <div class="page-header">
-                        <input type="text" class="date-field" placeholder="Date: DD.MM.YYYY">
-                        <span class="page-number">Page ${i}</span>
-                    </div>
-                    <textarea class="textarea-body" placeholder="ဒီနေရာမှာ ကိုယ်ရေးချင်တာတွေ ရေးလို့ရပါတယ်..."></textarea>
-                    
-                    <button class="nav-btn prev-btn" onclick="prevPage()">ရှေ့သို့</button>
-                    ${i < totalPages ? `<button class="nav-btn next-btn" onclick="nextPage()">နောက်သို့</button>` : ''}
-                </div>
-            `;
-            book.appendChild(page);
-            activePages.push(page);
+        function openBook() {
+            document.getElementById("myBook").style.transform = "translateX(25%)";
         }
 
-        // စာမျက်နှာ လှန်သည့် လုပ်ဆောင်ချက်များ
+        function closeBook(isAtStart) {
+            if(isAtStart) {
+                document.getElementById("myBook").style.transform = "translateX(0%)";
+            } else {
+                document.getElementById("myBook").style.transform = "translateX(50%)";
+            }
+        }
+
         function nextPage() {
-            if (currentPageIndex < activePages.length - 1) {
-                activePages[currentPageIndex].classList.add('flipped');
-                // Z-index adjustment for realistic flipping
-                activePages[currentPageIndex].style.zIndex = currentPageIndex;
-                currentPageIndex++;
+            if(currentLoc < maxLoc) {
+                switch(currentLoc) {
+                    case 1:
+                        openBook();
+                        p1.classList.add("flipped");
+                        p1.style.zIndex = 1;
+                        p2.style.zIndex = 3;
+                        prevBtn.style.display = "block";
+                        break;
+                    case 2:
+                        p2.classList.add("flipped");
+                        p2.style.zIndex = 1;
+                        p3.style.zIndex = 3;
+                        break;
+                    case 3:
+                        p3.classList.add("flipped");
+                        closeBook(false);
+                        nextBtn.style.display = "none";
+                        break;
+                }
+                currentLoc++;
             }
         }
 
         function prevPage() {
-            if (currentPageIndex > 0) {
-                currentPageIndex--;
-                activePages[currentPageIndex].classList.remove('flipped');
-                activePages[currentPageIndex].style.zIndex = totalPages - currentPageIndex;
+            if(currentLoc > 1) {
+                switch(currentLoc) {
+                    case 2:
+                        closeBook(true);
+                        p1.classList.remove("flipped");
+                        p1.style.zIndex = 3;
+                        prevBtn.style.display = "none";
+                        break;
+                    case 3:
+                        p2.classList.remove("flipped");
+                        p2.style.zIndex = 3;
+                        p3.style.zIndex = 1;
+                        break;
+                    case 4:
+                        openBook();
+                        p3.classList.remove("flipped");
+                        p3.style.zIndex = 3;
+                        nextBtn.style.display = "block";
+                        break;
+                }
+                currentLoc--;
             }
         }
     </script>
